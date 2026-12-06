@@ -1,0 +1,99 @@
+---
+title: "Bias-corrected calibration error"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bias-corrected calibration error}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", R.options = list(digits = 4))
+code <- readLines(system.file("examples", "cal-summary.R", package = "predtools", mustWork = TRUE))
+starts <- grep("^# ", code)
+knitr::read_chunk(lines = code, from = starts, from.offset = 1L,
+                  labels = chartr(" ", "-", substring(code[starts], 3L)))
+```
+
+The integrated calibration index (ICI) averages the absolute gaps between a
+fitted calibration curve and model predictions. Sampling noise can inflate
+these gaps. `cal_summary()` uses the curve's standard errors to correct for
+this bias. [ICI and error percentiles](https://doi.org/10.1002/sim.8281) ·
+[Bias corrections](https://arxiv.org/abs/2611.33846)
+
+## Obtain the inputs
+
+Use age and Killip class to predict 30-day mortality in GUSTO. For this
+illustration, hold out a random fifth of the trial and fit the model in the
+remaining patients.
+
+```{r Fit-the-mortality-model}
+```
+
+In the holdout, fit a binomial calibration curve using a natural spline of
+predicted log odds. At each patient's risk, subtract the predicted risk from
+the fitted event probability to get `ehat`. Take `se` from the fitted curve
+on the same probability scale.
+
+```{r Fit-the-calibration-curve}
+```
+
+## Estimate the ICI
+
+```{r Default-ICI}
+```
+
+```{r interpret-gi, include=FALSE}
+gi <- cal_summary(ehat, se, metric = c("raw", "ici"))[]
+pp <- function(x) sprintf("%.3f", 100 * x)
+```
+
+The printout uses probabilities, so 0.01 is one percentage point. Across
+these `r format(nrow(validation), big.mark = ",")` patients, the raw ICI was
+**`r pp(gi[["raw"]])` percentage points** and the global inversion (GI)
+estimate was **`r pp(gi[["ici"]])` points**. The estimated correction was
+**`r pp(gi[["raw"]] - gi[["ici"]])` points**.
+
+## Choose a method and percentiles
+
+GI uses one multiplier for all absolute gaps. Local inversion estimates
+one per patient.
+
+```{r Local-inversion}
+```
+
+E50 is the median estimated absolute gap. E90 is the 90th percentile
+of those gaps for the selected method.
+
+```{r Add-percentiles}
+```
+
+`method = "raw"` makes every statistic raw. `metric = "raw"` requests the
+raw ICI while percentiles follow the selected method. Use `metric = NULL`
+for percentiles alone.
+
+```{r Select-raw-or-corrected-statistics}
+```
+
+## Inspect the correction
+
+```{r Inspect-diagnostics}
+```
+
+`k` is the GI multiplier. The noise floor is the expected raw ICI under
+perfect calibration. At or below that floor, GI returns zero for the ICI
+and its percentiles.
+
+## Compare all four methods
+
+The plug-in methods subtract an estimated bias at each observation. Local
+plug-in clips negative values to zero before averaging. Global plug-in
+clips the mean after averaging. Both use the local values for percentiles.
+Compare the four ICI estimates on the same curve, in **percentage points**.
+
+```{r Compare-methods-in-percentage-points, echo=1:2, results="hide"}
+```
+
+```{r ici-table, echo=FALSE, warning=FALSE}
+knitr::kable(comparison, format = "pipe", digits = 3, format.args = list(nsmall = 3))
+```

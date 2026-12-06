@@ -91,3 +91,6 @@ calibration_plot(data = val_data, obs = "y", pred = "pred", y_lim = c(0, 1), x_l
                  title = "Calibration plot for validation data", group = "sex")
 
 ```
+
+For raw and corrected ICI estimates, see the GUSTO example in
+[Bias-corrected calibration error](cal-summary.html).

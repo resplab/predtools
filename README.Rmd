@@ -25,6 +25,7 @@ knitr::opts_chunk$set(
 
 -   [Installation](#installation)
 -   [Example](#example)
+-   [Bias-corrected calibration error](#bias-corrected-calibration-error)
 -   [Model-based ROC](https://resplab.github.io/predtools/articles/mROC.html)
 -   [Intercept Adjustment](https://resplab.github.io/predtools/articles/interceptAdj.html)
 -   [Calibration Plot](https://resplab.github.io/predtools/articles/calibPlot.html)
@@ -38,11 +39,11 @@ You can install the released version of predtools from [CRAN](https://CRAN.R-pro
 install.packages("predtools")
 ```
 
-And the development version from [GitHub](https://github.com/) with:
+Install the development version with its vignettes from GitHub.
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("resplab/predtools")
+remotes::install_github("resplab/predtools", build_vignettes = TRUE)
 ```
 
 ## Example {#example}
@@ -54,10 +55,47 @@ The function `calibration_plot` takes observed and predicted values from a predi
     x <- rnorm(100, 10, 2)
     y <- x + rnorm(100,0, 1)
     data <- tibble(x,y)
-    calibration_plot(data, obs = "x", pred_1 = "y")
+    calibration_plot(data, obs = "x", pred = "y")
 
 See vignettes for more advanced functionalities, including [model-based ROC](https://resplab.github.io/predtools/articles/mROC.html), [intercept adjustment](https://resplab.github.io/predtools/articles/interceptAdj.html), [calibration plot](https://resplab.github.io/predtools/articles/calibPlot.html), and [unit normal loss integral in two dimensions](https://resplab.github.io/predtools/articles/UNLI2D.html)
 
 You can also access the vignettes from R:
 
     browseVignettes("predtools")
+
+## Bias-corrected calibration error
+
+`cal_summary()` estimates the integrated calibration index (ICI), the mean
+absolute gap between the fitted calibration curve and model predictions.
+The example predicts 30-day mortality from age and Killip class in GUSTO.
+A random fifth of the trial is held out for validation.
+
+```{r calibration-example-source, include=FALSE}
+code <- readLines("inst/examples/cal-summary.R")
+starts <- grep("^# ", code)
+knitr::read_chunk(lines = code, from = starts, from.offset = 1L,
+                  labels = chartr(" ", "-", substring(code[starts], 3L)))
+```
+
+```{r Fit-the-mortality-model}
+```
+
+```{r Fit-the-calibration-curve}
+```
+
+```{r Default-ICI}
+```
+
+```{r Compare-methods-in-percentage-points, include=FALSE}
+```
+
+Global inversion is the default. The printout uses probabilities. This table
+compares all four methods in **percentage points**.
+
+```{r calibration-table, echo=FALSE, warning=FALSE}
+knitr::kable(comparison, format = "pipe", digits = 3, format.args = list(nsmall = 3))
+```
+
+Run `example("cal_summary", package = "predtools")` for raw and corrected
+percentiles. Open the walkthrough with `vignette("cal-summary", package = "predtools")`
+or read the [online vignette](https://resplab.github.io/predtools/articles/cal-summary.html).
