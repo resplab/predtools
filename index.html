@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
 <script src="pkgdown.js"></script><meta property="og:title" content="Prediction Model Tools">
-<meta property="og:description" content="Provides additional functions for evaluating predictive models, including plotting calibration curves and model-based Receiver Operating Characteristic (mROC) based on Sadatsafavi et al (2021) &lt;arXiv:2003.00316&gt;.">
+<meta property="og:description" content="Provides additional functions for evaluating predictive models, including plotting calibration curves, model-based Receiver Operating Characteristic (mROC) analysis based on Sadatsafavi et al. (2021) &lt;doi:10.48550/arXiv.2003.00316&gt;, and bias-corrected summaries of calibration error, such as the integrated calibration index, based on Sadatsafavi et al. (2026) &lt;doi:10.48550/arXiv.2611.33846&gt;.">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
@@ -153,8 +153,10 @@
 <span><span class="va">se</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">se.fit</span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Metric           Method        Raw   Corrected Amount subtracted</span></span>
-<span><span class="co">#&gt;     ICI Global inversion 0.01229684 0.007038186       0.005258653</span></span></code></pre></div>
+<span><span class="co">#&gt; Raw and bias-corrected calibration error (global inversion)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Raw Corrected Subtracted</span></span>
+<span><span class="co">#&gt; ICI 0.0123  0.007038   0.005259</span></span></code></pre></div>
 <p>Global inversion is the default. The printout uses probabilities. This table compares all four methods in <strong>percentage points</strong>.</p>
 <table class="table">
 <thead><tr>
@@ -224,8 +226,8 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Mohsen Sadatsafavi <br><small class="roles"> Author, copyright holder </small> <a href="https://orcid.org/0000-0002-0419-7862" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
-<li>Amin Adibi <br><small class="roles"> Maintainer </small> <a href="https://orcid.org/0000-0003-2748-4781" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Mohsen Sadatsafavi <br><small class="roles"> Author, copyright holder, maintainer </small> <a href="https://orcid.org/0000-0002-0419-7862" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<li>Amin Adibi <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0003-2748-4781" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Abdollah Safari <br><small class="roles"> Author </small>   </li>
 <li>Tae Yoon Lee <br><small class="roles"> Author </small>   </li>
 <li><a href="authors.html">More about authors...</a></li>

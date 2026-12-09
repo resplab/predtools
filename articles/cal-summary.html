@@ -137,8 +137,10 @@ same probability scale.</p>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Metric           Method    Raw Corrected Amount subtracted</span></span>
-<span><span class="co">#&gt;     ICI Global inversion 0.0123  0.007038          0.005259</span></span></code></pre></div>
+<span><span class="co">#&gt; Raw and bias-corrected calibration error (global inversion)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Raw Corrected Subtracted</span></span>
+<span><span class="co">#&gt; ICI 0.0123   0.00704    0.00526</span></span></code></pre></div>
 <p>The printout uses probabilities, so 0.01 is one percentage point.
 Across these 1,000 patients, the raw ICI was <strong>1.230 percentage
 points</strong> and the global inversion (GI) estimate was <strong>0.704
@@ -152,48 +154,45 @@ points</strong>.</p>
 estimates one per patient.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, method <span class="op">=</span> <span class="st">"li"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Metric          Method    Raw Corrected Amount subtracted</span></span>
-<span><span class="co">#&gt;     ICI Local inversion 0.0123  0.008774          0.003523</span></span></code></pre></div>
+<span><span class="co">#&gt; Raw and bias-corrected calibration error (local inversion)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Raw Corrected Subtracted</span></span>
+<span><span class="co">#&gt; ICI 0.0123   0.00877    0.00352</span></span></code></pre></div>
 <p>E50 is the median estimated absolute gap. E90 is the 90th percentile
 of those gaps for the selected method.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, method <span class="op">=</span> <span class="st">"li"</span>, q <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Metric          Method     Raw Corrected Amount subtracted</span></span>
-<span><span class="co">#&gt;     ICI Local inversion 0.01230  0.008774          0.003523</span></span>
-<span><span class="co">#&gt;     E50 Local inversion 0.01169  0.009924          0.001763</span></span>
-<span><span class="co">#&gt;     E90 Local inversion 0.01778  0.015762          0.002018</span></span></code></pre></div>
-<p><code>method = "raw"</code> makes every statistic raw.
-<code>metric = "raw"</code> requests the raw ICI while percentiles
-follow the selected method. Use <code>metric = NULL</code> for
-percentiles alone.</p>
+<span><span class="co">#&gt; Raw and bias-corrected calibration error (local inversion)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;        Raw Corrected Subtracted</span></span>
+<span><span class="co">#&gt; ICI 0.0123   0.00877    0.00352</span></span>
+<span><span class="co">#&gt; E50 0.0117   0.00992    0.00176</span></span>
+<span><span class="co">#&gt; E90 0.0178   0.01576    0.00202</span></span></code></pre></div>
+<p>The printout is for reading. The numbers are in
+<code>$estimate</code> (bias-corrected) and <code>$raw</code>
+(unadjusted), as plain named vectors.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, method <span class="op">=</span> <span class="st">"raw"</span>, q <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span>  <span class="co"># Raw ICI and raw E90</span></span>
-<span><span class="co">#&gt;  Metric     Method     Raw</span></span>
-<span><span class="co">#&gt;     ICI Unadjusted 0.01230</span></span>
-<span><span class="co">#&gt;     E90 Unadjusted 0.01778</span></span>
-<span><span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, metric <span class="op">=</span> <span class="st">"raw"</span>, q <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span>  <span class="co"># Raw ICI and GI-corrected E90</span></span>
-<span><span class="co">#&gt;  Metric           Method     Raw Corrected Amount subtracted</span></span>
-<span><span class="co">#&gt;     ICI       Unadjusted 0.01230                            </span></span>
-<span><span class="co">#&gt;     E90 Global inversion 0.01778   0.01018          0.007603</span></span>
-<span><span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, metric <span class="op">=</span> <span class="cn">NULL</span>, q <span class="op">=</span> <span class="fl">0.975</span><span class="op">)</span> <span class="co"># GI-corrected E97.5 alone</span></span>
-<span><span class="co">#&gt;  Metric           Method     Raw Corrected Amount subtracted</span></span>
-<span><span class="co">#&gt;   E97.5 Global inversion 0.04098   0.02345           0.01752</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, q <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">estimate</span>  <span class="co"># bias-corrected</span></span>
+<span><span class="co">#&gt;      ICI      E50      E90 </span></span>
+<span><span class="co">#&gt; 0.007038 0.006689 0.010176</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">raw</span>       <span class="co"># unadjusted</span></span>
+<span><span class="co">#&gt;     ICI     E50     E90 </span></span>
+<span><span class="co">#&gt; 0.01230 0.01169 0.01778</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="inspect-the-correction">Inspect the correction<a class="anchor" aria-label="anchor" href="#inspect-the-correction"></a>
 </h2>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, details <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"details"</span><span class="op">)</span></span>
-<span><span class="va">info</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_used"</span>, <span class="st">"k"</span>, <span class="st">"floor"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; $n_used</span></span>
-<span><span class="co">#&gt; [1] 1000</span></span>
+<span><span class="va">result</span></span>
+<span><span class="co">#&gt; Raw and bias-corrected calibration error (global inversion)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $k</span></span>
-<span><span class="co">#&gt; [1] 0.5724</span></span>
+<span><span class="co">#&gt;        Raw Corrected Subtracted</span></span>
+<span><span class="co">#&gt; ICI 0.0123   0.00704    0.00526</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $floor</span></span>
-<span><span class="co">#&gt; [1] 0.0101</span></span>
+<span><span class="co">#&gt; Observations: 1000; noise floor: 0.0101; GI multiplier k: 0.572</span></span>
+<span><span class="va">info</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">details</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">info</span><span class="op">$</span><span class="va">curves</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "e_hat"     "se"        "abs_error" "b_hat"     "gi"</span></span></code></pre></div>
 <p><code>k</code> is the GI multiplier. The noise floor is the expected
@@ -210,7 +209,8 @@ percentiles. Compare the four ICI estimates on the same curve, in
 <strong>percentage points</strong>.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">get_ici</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, method <span class="op">=</span> <span class="va">method</span>, metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"ici"</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="op">]</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, method <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">raw</span><span class="op">[[</span><span class="st">"ICI"</span><span class="op">]</span><span class="op">]</span>, <span class="va">r</span><span class="op">$</span><span class="va">estimate</span><span class="op">[[</span><span class="st">"ICI"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">ici</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="st">"Global inversion"</span> <span class="op">=</span> <span class="fu">get_ici</span><span class="op">(</span><span class="st">"gi"</span><span class="op">)</span>,</span>
 <span>             <span class="st">"Local inversion"</span>  <span class="op">=</span> <span class="fu">get_ici</span><span class="op">(</span><span class="st">"li"</span><span class="op">)</span>,</span>
@@ -263,8 +263,7 @@ compute the raw ICI.</p>
 <span><span class="va">curve_rest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">day30</span> <span class="op">~</span> <span class="fu">splines</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/splines/ns.html" class="external-link">ns</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="va">risk</span><span class="op">)</span>, df <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
 <span>                  data <span class="op">=</span> <span class="va">rest</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fit_rest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">curve_rest</span>, type <span class="op">=</span> <span class="st">"response"</span>, se.fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">fit_rest</span><span class="op">$</span><span class="va">fit</span> <span class="op">-</span> <span class="va">rest</span><span class="op">$</span><span class="va">risk</span>, <span class="va">fit_rest</span><span class="op">$</span><span class="va">se.fit</span>,</span>
-<span>                         method <span class="op">=</span> <span class="st">"raw"</span><span class="op">)</span><span class="op">[[</span><span class="st">"ici"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cal_summary.html">cal_summary</a></span><span class="op">(</span><span class="va">fit_rest</span><span class="op">$</span><span class="va">fit</span> <span class="op">-</span> <span class="va">rest</span><span class="op">$</span><span class="va">risk</span>, <span class="va">fit_rest</span><span class="op">$</span><span class="va">se.fit</span><span class="op">)</span><span class="op">$</span><span class="va">raw</span><span class="op">[[</span><span class="st">"ICI"</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <p>In these 39,330 patients, the raw ICI is <strong>0.423 percentage
 points</strong>. At this sample size sampling noise adds little, so this
 is close to the model’s true ICI. In the validation sample of 1,000, the
