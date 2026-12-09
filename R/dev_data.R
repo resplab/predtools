@@ -3,7 +3,7 @@
 #' A dataset containing sample model development data
 #'
 #' @format A data frame with 500 rows and 5 variables:
-#' \itemize{
+#' \describe{
 #'   \item{age}{age}
 #'   \item{severity}{whether or not the disease was severe}
 #'   \item{sex}{binary sex variable, 1 for female and 0 for male}

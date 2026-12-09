@@ -65,13 +65,14 @@ averaging. Both use the LP values for percentiles. All percentiles use
 }
 \section{GUSTO example}{
 
-The model predicts 30-day mortality from age and Killip class. Values are in
-percentage points for a random fifth of GUSTO patients held out for validation.\tabular{lrrr}{
+The model predicts 30-day mortality from seven patient characteristics. It is
+developed in 500 randomly selected GUSTO patients and validated in another 1,000.
+Values are in percentage points.\tabular{lrrr}{
    Method \tab Raw ICI \tab Corrected ICI \tab Amount subtracted \cr
-   Global inversion \tab 0.863 \tab 0.791 \tab 0.072 \cr
-   Local inversion \tab 0.863 \tab 0.798 \tab 0.065 \cr
-   Global plug-in \tab 0.863 \tab 0.797 \tab 0.066 \cr
-   Local plug-in \tab 0.863 \tab 0.821 \tab 0.042 \cr
+   Global inversion \tab 1.230 \tab 0.704 \tab 0.526 \cr
+   Local inversion \tab 1.230 \tab 0.877 \tab 0.352 \cr
+   Global plug-in \tab 1.230 \tab 0.868 \tab 0.361 \cr
+   Local plug-in \tab 1.230 \tab 1.007 \tab 0.223 \cr
 }
 }
 
@@ -79,10 +80,11 @@ percentage points for a random fifth of GUSTO patients held out for validation.\
 # Fit the mortality model
 library(predtools)
 set.seed(2026)
-holdout <- sample.int(nrow(gusto), nrow(gusto) \%/\% 5)
-validation <- gusto[holdout, ]
-risk_model <- glm(day30 ~ age + Killip, data = gusto[-holdout, ],
-                  family = binomial())
+rows <- sample.int(nrow(gusto))
+development <- gusto[rows[1:500], ]
+validation <- gusto[rows[501:1500], ]
+risk_model <- glm(day30 ~ age + sho + hig + dia + hyp + hrt + sex,
+                  data = development, family = binomial())
 validation$risk <- predict(risk_model, newdata = validation, type = "response")
 
 # Fit the calibration curve

@@ -1,10 +1,11 @@
 # Fit the mortality model
 library(predtools)
 set.seed(2026)
-holdout <- sample.int(nrow(gusto), nrow(gusto) %/% 5)
-validation <- gusto[holdout, ]
-risk_model <- glm(day30 ~ age + Killip, data = gusto[-holdout, ],
-                  family = binomial())
+rows <- sample.int(nrow(gusto))
+development <- gusto[rows[1:500], ]
+validation <- gusto[rows[501:1500], ]
+risk_model <- glm(day30 ~ age + sho + hig + dia + hyp + hrt + sex,
+                  data = development, family = binomial())
 validation$risk <- predict(risk_model, newdata = validation, type = "response")
 
 # Fit the calibration curve

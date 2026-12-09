@@ -67,8 +67,8 @@ You can also access the vignettes from R:
 
 `cal_summary()` estimates the integrated calibration index (ICI), the mean
 absolute gap between the fitted calibration curve and model predictions.
-The example predicts 30-day mortality from age and Killip class in GUSTO.
-A random fifth of the trial is held out for validation.
+The example develops a model for 30-day mortality in 500 GUSTO patients
+and validates it in another 1,000.
 
 ```{r calibration-example-source, include=FALSE}
 code <- readLines("inst/examples/cal-summary.R")

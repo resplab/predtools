@@ -49,8 +49,9 @@
 #'   returns pointwise multipliers (`k_li`). GP retains its unclipped values.
 #'
 #' @section GUSTO example:
-#' The model predicts 30-day mortality from age and Killip class. Values are in
-#' percentage points for a random fifth of GUSTO patients held out for validation.
+#' The model predicts 30-day mortality from seven patient characteristics. It is
+#' developed in 500 randomly selected GUSTO patients and validated in another 1,000.
+#' Values are in percentage points.
 #'
 #' ```{r, echo = FALSE, results = "asis", message = FALSE, warning = FALSE}
 #' script <- system.file("examples", "cal-summary.R", package = "predtools", mustWork = TRUE)

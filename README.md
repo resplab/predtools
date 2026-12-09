@@ -67,16 +67,17 @@ You can also access the vignettes from R:
 
 `cal_summary()` estimates the integrated calibration index (ICI), the
 mean absolute gap between the fitted calibration curve and model
-predictions. The example predicts 30-day mortality from age and Killip
-class in GUSTO. A random fifth of the trial is held out for validation.
+predictions. The example develops a model for 30-day mortality in 500
+GUSTO patients and validates it in another 1,000.
 
 ``` r
 library(predtools)
 set.seed(2026)
-holdout <- sample.int(nrow(gusto), nrow(gusto) %/% 5)
-validation <- gusto[holdout, ]
-risk_model <- glm(day30 ~ age + Killip, data = gusto[-holdout, ],
-                  family = binomial())
+rows <- sample.int(nrow(gusto))
+development <- gusto[rows[1:500], ]
+validation <- gusto[rows[501:1500], ]
+risk_model <- glm(day30 ~ age + sho + hig + dia + hyp + hrt + sex,
+                  data = development, family = binomial())
 validation$risk <- predict(risk_model, newdata = validation, type = "response")
 ```
 
@@ -90,8 +91,8 @@ se <- fit$se.fit
 
 ``` r
 cal_summary(ehat, se)
-#>  Metric           Method         Raw   Corrected Amount subtracted
-#>     ICI Global inversion 0.008632706 0.007911956      0.0007207495
+#>  Metric           Method        Raw   Corrected Amount subtracted
+#>     ICI Global inversion 0.01229684 0.007038186       0.005258653
 ```
 
 Global inversion is the default. The printout uses probabilities. This
@@ -99,10 +100,10 @@ table compares all four methods in **percentage points**.
 
 | Method           | Raw ICI | Corrected ICI | Amount subtracted |
 |:-----------------|--------:|--------------:|------------------:|
-| Global inversion |   0.863 |         0.791 |             0.072 |
-| Local inversion  |   0.863 |         0.798 |             0.065 |
-| Global plug-in   |   0.863 |         0.797 |             0.066 |
-| Local plug-in    |   0.863 |         0.821 |             0.042 |
+| Global inversion |   1.230 |         0.704 |             0.526 |
+| Local inversion  |   1.230 |         0.877 |             0.352 |
+| Global plug-in   |   1.230 |         0.868 |             0.361 |
+| Local plug-in    |   1.230 |         1.007 |             0.223 |
 
 Run `example("cal_summary", package = "predtools")` for raw and
 corrected percentiles. Open the walkthrough with

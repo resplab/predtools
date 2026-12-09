@@ -79,9 +79,9 @@ stopifnot(
 demo <- new.env()
 sys.source(system.file("examples", "cal-summary.R", package = "predtools",
                        mustWork = TRUE), envir = demo)
-expected_pp <- rbind(c(0.863, 0.791, 0.072), c(0.863, 0.798, 0.065),
-                     c(0.863, 0.797, 0.066), c(0.863, 0.821, 0.042))
-stopifnot(demo$info$n_used == 8166L,
+expected_pp <- rbind(c(1.230, 0.704, 0.526), c(1.230, 0.877, 0.352),
+                     c(1.230, 0.868, 0.361), c(1.230, 1.007, 0.223))
+stopifnot(demo$info$n_used == 1000L,
           identical(demo$comparison$Method, c("Global inversion", "Local inversion",
                                               "Global plug-in", "Local plug-in")),
           identical(unname(as.matrix(demo$comparison[-1L])), expected_pp))

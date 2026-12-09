@@ -1,7 +1,9 @@
-# predtools (development version)
+# predtools 0.0.4
 
 * Add `cal_summary()` to report the integrated calibration index and percentiles
   of absolute calibration error. Global inversion is the default bias correction.
+* Correct the descriptions of `sho`, `hig`, and `hrt` in the `gusto` help page,
+  and document `age`, `sex`, and `hyp`.
 
 # predtools 0.0.3
 

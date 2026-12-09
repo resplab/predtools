@@ -23,9 +23,10 @@ this bias. [ICI and error percentiles](https://doi.org/10.1002/sim.8281) ·
 
 ## Obtain the inputs
 
-Use age and Killip class to predict 30-day mortality in GUSTO. For this
-illustration, hold out a random fifth of the trial and fit the model in the
-remaining patients.
+Predict 30-day mortality in GUSTO from seven patient characteristics (see
+`?gusto`). For this illustration, develop the model in a random sample of 500
+patients and assess it in another 1,000. A model developed in so small a sample
+is likely to be somewhat miscalibrated.
 
 ```{r Fit-the-mortality-model}
 ```
@@ -97,3 +98,24 @@ Compare the four ICI estimates on the same curve, in **percentage points**.
 ```{r ici-table, echo=FALSE, warning=FALSE}
 knitr::kable(comparison, format = "pipe", digits = 3, format.args = list(nsmall = 3))
 ```
+
+## Check the correction against a large sample
+
+GUSTO is large enough to see what the ICI looks like with little sampling
+noise. Apply the same model to all remaining patients and compute the raw ICI.
+
+```{r reference-ici}
+rest <- gusto[rows[-(1:1500)], ]
+rest$risk <- predict(risk_model, newdata = rest, type = "response")
+curve_rest <- glm(day30 ~ splines::ns(qlogis(risk), df = 3),
+                  data = rest, family = binomial())
+fit_rest <- predict(curve_rest, type = "response", se.fit = TRUE)
+reference <- cal_summary(fit_rest$fit - rest$risk, fit_rest$se.fit,
+                         method = "raw")[["ici"]]
+```
+
+In these `r format(nrow(rest), big.mark = ",")` patients, the raw ICI is
+**`r pp(reference)` percentage points**. At this sample size sampling noise
+adds little, so this is close to the model's true ICI. In the validation
+sample of `r format(nrow(validation), big.mark = ",")`, the raw ICI was
+`r pp(gi[["raw"]])` points, and global inversion moved it to `r pp(gi[["ici"]])`.
