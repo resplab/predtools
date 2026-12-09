@@ -1,10 +1,10 @@
-pandoc: 2.19.2
-pkgdown: 2.0.7
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  UNLI2D: UNLI2D.html
+  cal-summary: cal-summary.html
   calibPlot: calibPlot.html
   interceptAdj: interceptAdj.html
   mROC: mROC.html
-last_built: 2023-06-16T16:28Z
-
+  UNLI2D: UNLI2D.html
+last_built: 2026-12-09T04:38Z
