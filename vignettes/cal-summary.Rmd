@@ -45,15 +45,15 @@ on the same probability scale.
 ```
 
 ```{r interpret-gi, include=FALSE}
-gi <- cal_summary(ehat, se, metric = c("raw", "ici"))[]
+gi <- cal_summary(ehat, se)
 pp <- function(x) sprintf("%.3f", 100 * x)
 ```
 
 The printout uses probabilities, so 0.01 is one percentage point. Across
 these `r format(nrow(validation), big.mark = ",")` patients, the raw ICI was
-**`r pp(gi[["raw"]])` percentage points** and the global inversion (GI)
-estimate was **`r pp(gi[["ici"]])` points**. The estimated correction was
-**`r pp(gi[["raw"]] - gi[["ici"]])` points**.
+**`r pp(gi$raw[["ICI"]])` percentage points** and the global inversion (GI)
+estimate was **`r pp(gi$estimate[["ICI"]])` points**. The estimated correction was
+**`r pp(gi$raw[["ICI"]] - gi$estimate[["ICI"]])` points**.
 
 ## Choose a method and percentiles
 
@@ -69,11 +69,10 @@ of those gaps for the selected method.
 ```{r Add-percentiles}
 ```
 
-`method = "raw"` makes every statistic raw. `metric = "raw"` requests the
-raw ICI while percentiles follow the selected method. Use `metric = NULL`
-for percentiles alone.
+The printout is for reading. The numbers are in `$estimate` (bias-corrected)
+and `$raw` (unadjusted), as plain named vectors.
 
-```{r Select-raw-or-corrected-statistics}
+```{r Extract-the-numbers}
 ```
 
 ## Inspect the correction
@@ -110,12 +109,11 @@ rest$risk <- predict(risk_model, newdata = rest, type = "response")
 curve_rest <- glm(day30 ~ splines::ns(qlogis(risk), df = 3),
                   data = rest, family = binomial())
 fit_rest <- predict(curve_rest, type = "response", se.fit = TRUE)
-reference <- cal_summary(fit_rest$fit - rest$risk, fit_rest$se.fit,
-                         method = "raw")[["ici"]]
+reference <- cal_summary(fit_rest$fit - rest$risk, fit_rest$se.fit)$raw[["ICI"]]
 ```
 
 In these `r format(nrow(rest), big.mark = ",")` patients, the raw ICI is
 **`r pp(reference)` percentage points**. At this sample size sampling noise
 adds little, so this is close to the model's true ICI. In the validation
 sample of `r format(nrow(validation), big.mark = ",")`, the raw ICI was
-`r pp(gi[["raw"]])` points, and global inversion moved it to `r pp(gi[["ici"]])`.
+`r pp(gi$raw[["ICI"]])` points, and global inversion moved it to `r pp(gi$estimate[["ICI"]])`.

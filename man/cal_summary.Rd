@@ -4,7 +4,7 @@
 \alias{cal_summary}
 \title{Summarize absolute calibration error}
 \usage{
-cal_summary(ehat, se, method = "gi", metric = "ici", q = NULL, details = FALSE)
+cal_summary(ehat, se, method = "gi", q = NULL, details = FALSE)
 }
 \arguments{
 \item{ehat}{Signed errors, one per validation observation. Subtract each
@@ -14,37 +14,39 @@ model prediction from its fitted calibration curve value.}
 Supply both inputs as finite numeric vectors or one-column matrices of
 equal, nonzero length. For binary outcomes, use the probability scale.}
 
-\item{method}{\code{"gi"} (global inversion), \code{"li"} (local inversion), \code{"gp"}
-(global plug-in), \code{"lp"} (local plug-in), or \code{"raw"} (unadjusted).}
-
-\item{metric}{Statistics to return. \code{"ici"} selects the ICI for \code{method},
-\code{"raw"} selects the unadjusted ICI, and \code{"E50"} and \code{"E90"} select
-percentiles for \code{method}. Use \code{NULL} with \code{q} for percentiles alone.}
+\item{method}{\code{"gi"} (global inversion, the default), \code{"li"} (local
+inversion), \code{"gp"} (global plug-in), or \code{"lp"} (local plug-in).}
 
 \item{q}{Optional percentile probabilities from 0 to 1. For example,
-\code{q = c(0.5, 0.9)} adds E50 and E90, and \code{q = 0.975} adds E97.5.
-The combined form \code{metric = c("ici", q = c(0.5, 0.9))} also works.}
+\code{q = c(0.5, 0.9)} adds E50 and E90, and \code{q = 0.975} adds E97.5.}
 
-\item{details}{If \code{TRUE}, retain diagnostics for \code{method}, even when
-requesting only the raw ICI.}
+\item{details}{If \code{TRUE}, also return the noise floor, the GI multiplier and
+the pointwise values.}
 }
 \value{
-A named numeric vector in the requested order, followed by additional
-\code{q} levels, with duplicates removed. Printing compares the raw estimate,
-corrected estimate, and amount subtracted (raw minus corrected).
-Raw-only statistics show their unadjusted values. Use \code{result[["ici"]]}
-to extract the selected ICI or \code{result[]} for a plain named vector.
+An object of class \code{"cal_summary"}, a list with elements
+\itemize{
+\item \code{estimate}: the bias-corrected statistics, a named numeric vector with
+\code{ICI} first and then one percentile per \code{q} level (\code{E50}, \code{E90},
+\code{E97.5}, ...).
+\item \code{raw}: the same statistics without correction.
+\item \code{method}: the bias correction used.
+\item \code{details}: with \code{details = TRUE} only, a list with \code{n_used} (the sample
+size), \code{floor} (the expected raw ICI under perfect calibration,
+\code{sqrt(2 / pi) * mean(se)}), \code{k} (the GI multiplier, \code{NA} for other
+methods) and \code{curves}, a data frame with one row per observation: the
+signed error (\code{e_hat}), \code{se}, the absolute error (\code{abs_error}), the
+estimated plug-in bias (\code{b_hat}), and the corrected value in a column
+named after \code{method}. LI also returns its pointwise multipliers (\code{k_li});
+GP keeps its unclipped values.
+}
 
-With \code{details = TRUE}, \code{attr(result, "details")} contains \code{n_used},
-\code{floor}, \code{k} (the GI multiplier, otherwise \code{NA}), and \code{curves}.
-Each row of \code{curves} gives one observation's signed error (\code{e_hat}),
-\code{se}, absolute error (\code{abs_error}), and estimated plug-in bias (\code{b_hat}).
-The selected correction adds a \code{gi}, \code{li}, \code{gp}, or \code{lp} column. LI also
-returns pointwise multipliers (\code{k_li}). GP retains its unclipped values.
+Printing shows the raw and corrected statistics and the amount subtracted.
 }
 \description{
-Estimate the integrated calibration index (ICI) and percentiles of absolute
-calibration error. Global inversion is the default bias correction.
+Estimate the integrated calibration index (ICI) and, optionally, percentiles
+of absolute calibration error, both raw and bias-corrected. Global inversion
+is the default bias correction.
 }
 \details{
 The raw ICI is \code{mean(abs(ehat))}. Sampling noise can change the
@@ -103,15 +105,15 @@ cal_summary(ehat, se, method = "li")
 # Add percentiles
 cal_summary(ehat, se, method = "li", q = c(0.5, 0.9))
 
-# Select raw or corrected statistics
-cal_summary(ehat, se, method = "raw", q = 0.9)  # Raw ICI and raw E90
-cal_summary(ehat, se, metric = "raw", q = 0.9)  # Raw ICI and GI-corrected E90
-cal_summary(ehat, se, metric = NULL, q = 0.975) # GI-corrected E97.5 alone
+# Extract the numbers
+result <- cal_summary(ehat, se, q = c(0.5, 0.9))
+result$estimate  # bias-corrected
+result$raw       # unadjusted
 
 # Inspect diagnostics
 result <- cal_summary(ehat, se, details = TRUE)
-info <- attr(result, "details")
-info[c("n_used", "k", "floor")]
+result
+info <- result$details
 names(info$curves)
 
 # Inspect individual estimates
@@ -119,13 +121,14 @@ head(info$curves, 3)
 
 # Compare methods in percentage points
 get_ici <- function(method) {
-  cal_summary(ehat, se, method = method, metric = c("raw", "ici"))[]
+  r <- cal_summary(ehat, se, method = method)
+  c(r$raw[["ICI"]], r$estimate[["ICI"]])
 }
 ici <- rbind("Global inversion" = get_ici("gi"),
              "Local inversion"  = get_ici("li"),
              "Global plug-in"   = get_ici("gp"),
              "Local plug-in"    = get_ici("lp"))
-ici <- cbind(ici, ici[, "raw"] - ici[, "ici"])
+ici <- cbind(ici, ici[, 1] - ici[, 2])
 colnames(ici) <- c("Raw ICI", "Corrected ICI", "Amount subtracted")
 comparison <- data.frame(Method = rownames(ici), round(100 * ici, 3),
                          row.names = NULL, check.names = FALSE)
@@ -138,7 +141,7 @@ related metrics for quantifying the calibration of logistic regression models.
 
 Sadatsafavi M, Rezaeianzadeh R, Sadatsafavi H (2026). Simple, general
 strategies for correcting the upward bias of calibration summaries of
-prediction models. \href{https://arxiv.org/abs/2611.33846}{arXiv:2611.33846}.
+prediction models. \doi{10.48550/arXiv.2611.33846}.
 }
 \seealso{
 \code{\link[=calibration_plot]{calibration_plot()}}, \code{vignette("cal-summary", package = "predtools")}

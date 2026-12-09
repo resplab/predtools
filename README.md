@@ -91,8 +91,10 @@ se <- fit$se.fit
 
 ``` r
 cal_summary(ehat, se)
-#>  Metric           Method        Raw   Corrected Amount subtracted
-#>     ICI Global inversion 0.01229684 0.007038186       0.005258653
+#> Raw and bias-corrected calibration error (global inversion)
+#> 
+#>        Raw Corrected Subtracted
+#> ICI 0.0123  0.007038   0.005259
 ```
 
 Global inversion is the default. The printout uses probabilities. This

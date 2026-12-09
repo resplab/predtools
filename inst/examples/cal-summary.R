@@ -24,15 +24,15 @@ cal_summary(ehat, se, method = "li")
 # Add percentiles
 cal_summary(ehat, se, method = "li", q = c(0.5, 0.9))
 
-# Select raw or corrected statistics
-cal_summary(ehat, se, method = "raw", q = 0.9)  # Raw ICI and raw E90
-cal_summary(ehat, se, metric = "raw", q = 0.9)  # Raw ICI and GI-corrected E90
-cal_summary(ehat, se, metric = NULL, q = 0.975) # GI-corrected E97.5 alone
+# Extract the numbers
+result <- cal_summary(ehat, se, q = c(0.5, 0.9))
+result$estimate  # bias-corrected
+result$raw       # unadjusted
 
 # Inspect diagnostics
 result <- cal_summary(ehat, se, details = TRUE)
-info <- attr(result, "details")
-info[c("n_used", "k", "floor")]
+result
+info <- result$details
 names(info$curves)
 
 # Inspect individual estimates
@@ -40,13 +40,14 @@ head(info$curves, 3)
 
 # Compare methods in percentage points
 get_ici <- function(method) {
-  cal_summary(ehat, se, method = method, metric = c("raw", "ici"))[]
+  r <- cal_summary(ehat, se, method = method)
+  c(r$raw[["ICI"]], r$estimate[["ICI"]])
 }
 ici <- rbind("Global inversion" = get_ici("gi"),
              "Local inversion"  = get_ici("li"),
              "Global plug-in"   = get_ici("gp"),
              "Local plug-in"    = get_ici("lp"))
-ici <- cbind(ici, ici[, "raw"] - ici[, "ici"])
+ici <- cbind(ici, ici[, 1] - ici[, 2])
 colnames(ici) <- c("Raw ICI", "Corrected ICI", "Amount subtracted")
 comparison <- data.frame(Method = rownames(ici), round(100 * ici, 3),
                          row.names = NULL, check.names = FALSE)

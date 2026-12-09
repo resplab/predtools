@@ -4,16 +4,16 @@ Version: 0.0.4
 Authors@R: c(
     person(given = "Mohsen",
            family = "Sadatsafavi",
-           role = c("aut", "cph"),
+           role = c("aut", "cph", "cre"),
            email = "msafavi@mail.ubc.ca",
            comment = c(ORCID = "0000-0002-0419-7862")),
-    person("Amin", "Adibi", email = "adibi@alumni.ubc.ca", role = c("cre"),
+    person("Amin", "Adibi", email = "adibi@alumni.ubc.ca", role = c("aut"),
     comment = c(ORCID = "0000-0003-2748-4781")),
     person("Abdollah", "Safari", email = "asafari@mail.ubc.ca", role = c("aut")),
     person("Tae Yoon", "Lee", email = "dlxodbs@mail.ubc.ca", role = c("aut")),
     person("Ramin", "Rezaeianzadeh", email = "raminrzn@outlook.com", role = c("ctb"))
            )
-Description: Provides additional functions for evaluating predictive models, including plotting calibration curves and model-based Receiver Operating Characteristic (mROC) based on Sadatsafavi et al (2021) <arXiv:2003.00316>. 
+Description: Provides additional functions for evaluating predictive models, including plotting calibration curves, model-based Receiver Operating Characteristic (mROC) analysis based on Sadatsafavi et al. (2021) <doi:10.48550/arXiv.2003.00316>, and bias-corrected summaries of calibration error, such as the integrated calibration index, based on Sadatsafavi et al. (2026) <doi:10.48550/arXiv.2611.33846>.
 License: GPL
 Encoding: UTF-8
 LazyData: true
