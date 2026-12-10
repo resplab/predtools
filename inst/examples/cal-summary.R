@@ -38,6 +38,13 @@ names(info$curves)
 # Inspect individual estimates
 head(info$curves, 3)
 
+# Pass the fitted curve
+cal_summary(curve = curve)  # same as above
+
+# Use a loess curve
+smooth <- loess(day30 ~ risk, data = validation)
+cal_summary(curve = smooth)
+
 # Compare methods in percentage points
 get_ici <- function(method) {
   r <- cal_summary(ehat, se, method = method)

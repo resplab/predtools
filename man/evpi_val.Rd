@@ -34,3 +34,7 @@ Returns a data frame containing thresholds, EVPIs, and some auxilary output.
 EVPI (Expected Value of Perfect Information) for validation
 Takes a vector of mean and a 2X2 covariance matrix
 }
+\details{
+Deprecated and to be removed in a future release. See the voipred
+  package (\url{https://amirfarahmand0.github.io/voipred/}) for value-of-information analysis.
+}

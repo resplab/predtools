@@ -21,3 +21,7 @@ Two means, two SDs, and one correlation coefficient. First element is for the mo
 \description{
 Calculates the first two moments of the bivariate distribution of NB_model and NB_all
 }
+\details{
+Deprecated and to be removed in a future release. See the voipred
+  package (\url{https://amirfarahmand0.github.io/voipred/}) for value-of-information analysis.
+}

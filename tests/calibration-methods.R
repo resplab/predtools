@@ -16,7 +16,7 @@ expected <- rbind(
 )
 colnames(expected) <- methods
 estimates <- vapply(methods, function(method) {
-  cal_summary(g$fit - p, g$se.fit, method, q = c(0.5, 0.9))$estimate
+  cal_summary(g$fit - p, g$se.fit, method = method, q = c(0.5, 0.9))$estimate
 }, numeric(3))
 raw <- cal_summary(g$fit - p, g$se.fit, q = c(0.5, 0.9))$raw
 gi <- cal_summary(g$fit - p, g$se.fit, details = TRUE)
@@ -32,7 +32,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
   g <- predict(fit, type = "response", se.fit = TRUE)
   gam_ici <- c(raw = cal_summary(g$fit - p, g$se.fit)$raw[["ICI"]],
                vapply(methods, function(method) {
-                 cal_summary(g$fit - p, g$se.fit, method)$estimate[["ICI"]]
+                 cal_summary(g$fit - p, g$se.fit, method = method)$estimate[["ICI"]]
                }, numeric(1)))
   expected_ici <- c(raw = 0.04117, lp = 0.03396, li = 0.02981,
                     gp = 0.02744, gi = 0.01983)
@@ -40,8 +40,8 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 }
 
 # GP clips the mean after averaging. Both plug-in methods use clipped errors for quantiles.
-gp <- cal_summary(c(0, -0.1), c(0.05, 0.05), "gp", q = 0.5, details = TRUE)
-lp <- cal_summary(c(0, -0.1), c(0.05, 0.05), "lp", q = 0.5, details = TRUE)
+gp <- cal_summary(c(0, -0.1), c(0.05, 0.05), method = "gp", q = 0.5, details = TRUE)
+lp <- cal_summary(c(0, -0.1), c(0.05, 0.05), method = "lp", q = 0.5, details = TRUE)
 stopifnot(
   identical(round(gp$estimate[["ICI"]], 5), 0.02963),
   gp$estimate[["ICI"]] < lp$estimate[["ICI"]],
@@ -55,16 +55,16 @@ stopifnot(
 # Both inversions return zero at the noise floor and under perfect calibration.
 se <- c(0.1, 0.2)
 for (errors in list(se * sqrt(2 / pi), c(0, 0))) {
-  gi <- cal_summary(errors, se, "gi", details = TRUE)
-  li <- cal_summary(errors, se, "li", details = TRUE)
+  gi <- cal_summary(errors, se, method = "gi", details = TRUE)
+  li <- cal_summary(errors, se, method = "li", details = TRUE)
   stopifnot(gi$estimate[["ICI"]] == 0, li$estimate[["ICI"]] == 0, gi$details$k == 0,
             all(li$details$curves$k_li == 0))
 }
 
 # A negligible positive SE leaves a finite estimate for every method.
 for (method in methods) {
-  precise <- cal_summary(c(-1, 1), rep(1e-310, 2), method)
-  perfect <- cal_summary(c(0, 0), se, method)
+  precise <- cal_summary(c(-1, 1), rep(1e-310, 2), method = method)
+  perfect <- cal_summary(c(0, 0), se, method = method)
   stopifnot(identical(precise$estimate[["ICI"]], 1), identical(precise$raw[["ICI"]], 1),
             identical(perfect$estimate[["ICI"]], 0))
 }

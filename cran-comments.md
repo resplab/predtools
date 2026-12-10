@@ -5,7 +5,10 @@ computes bias-corrected summaries of calibration error (the integrated
 calibration index and percentiles of absolute calibration error), with a new
 vignette. It also fixes the Rd markup flagged in CRAN's checks of 0.0.3 (lost
 braces in \itemize) and corrects the descriptions of three variables of the
-`gusto` dataset.
+`gusto` dataset. The value-of-information functions `evpi_val()`,
+`mu_max_trunc_bvn()`, and `calc_NB_moments()` are deprecated (they still work
+but warn) ahead of their move to a separate package; neither reverse
+dependency uses them.
 
 This submission also changes the maintainer from Amin Adibi to Mohsen
 Sadatsafavi, an existing author of the package. Amin Adibi remains an author

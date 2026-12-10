@@ -15,13 +15,15 @@ knitr::read_chunk(lines = code, from = starts, from.offset = 1L,
                   labels = chartr(" ", "-", substring(code[starts], 3L)))
 ```
 
+## General background
+
 The integrated calibration index (ICI) averages the absolute gaps between a
 fitted calibration curve and model predictions. Sampling noise can inflate
 these gaps. `cal_summary()` uses the curve's standard errors to correct for
 this bias. [ICI and error percentiles](https://doi.org/10.1002/sim.8281) ·
 [Bias corrections](https://arxiv.org/abs/2611.33846)
 
-## Obtain the inputs
+## Exemplary data preparation
 
 Predict 30-day mortality in GUSTO from seven patient characteristics (see
 `?gusto`). For this illustration, develop the model in a random sample of 500
@@ -31,15 +33,30 @@ is likely to be somewhat miscalibrated.
 ```{r Fit-the-mortality-model}
 ```
 
-In the holdout, fit a binomial calibration curve using a natural spline of
-predicted log odds. At each patient's risk, subtract the predicted risk from
-the fitted event probability to get `ehat`. Take `se` from the fitted curve
-on the same probability scale.
+## Calling cal_summary()
+
+Supply the calibration curve in one of three ways:
+
+| Input method | Call | Input |
+|:-:|:-----|:------|
+| 1 | `cal_summary(ehat = , se = )` | fitted values and SEs from any smoother |
+| 2 | `cal_summary(curve = )` | a fitted smoother object (e.g., LOESS) |
+| 3 | `cal_summary(curve = )` | the calibration curve object from another package (currently pmcalibration) |
+
+### Input method 1: fitted values and SEs from any smoother
+
+This is the general form, as in the paper. In the holdout, fit a binomial
+calibration curve using a natural spline of predicted log odds. At each
+patient's risk, subtract the predicted risk from the fitted event probability
+to get `ehat`. Take `se` from the fitted curve on the same probability scale.
 
 ```{r Fit-the-calibration-curve}
 ```
 
-## Estimate the ICI
+::: {style="color: #8b1a1a; background: #fdecea; border-left: 4px solid #c62828; padding: 0.6em 1em; margin: 1em 0;"}
+**Not checked:** that `ehat` is fitted minus predicted risk and `se` holds its
+standard errors, both on the probability scale (`type = "response"`).
+:::
 
 ```{r Default-ICI}
 ```
@@ -52,68 +69,61 @@ pp <- function(x) sprintf("%.3f", 100 * x)
 The printout uses probabilities, so 0.01 is one percentage point. Across
 these `r format(nrow(validation), big.mark = ",")` patients, the raw ICI was
 **`r pp(gi$raw[["ICI"]])` percentage points** and the global inversion (GI)
-estimate was **`r pp(gi$estimate[["ICI"]])` points**. The estimated correction was
-**`r pp(gi$raw[["ICI"]] - gi$estimate[["ICI"]])` points**.
-
-## Choose a method and percentiles
-
-GI uses one multiplier for all absolute gaps. Local inversion estimates
-one per patient.
-
-```{r Local-inversion}
-```
-
-E50 is the median estimated absolute gap. E90 is the 90th percentile
-of those gaps for the selected method.
-
-```{r Add-percentiles}
-```
+estimate was **`r pp(gi$estimate[["ICI"]])` points**.
 
 The printout is for reading. The numbers are in `$estimate` (bias-corrected)
 and `$raw` (unadjusted), as plain named vectors.
 
-```{r Extract-the-numbers}
+```{r extract}
+result <- cal_summary(ehat, se)
+result$estimate
+result$raw
 ```
 
-## Inspect the correction
+Use `method` to choose another bias correction and `q` to add percentiles of
+absolute error, such as E50 and E90; see `?cal_summary`.
 
-```{r Inspect-diagnostics}
+### Input method 2: a fitted smoother object (e.g., LOESS)
+
+`cal_summary()` can also take the fitted smoother itself. It finds the
+predicted risks in the smoother's data and computes `ehat` and `se` from its
+`predict()` method. Passing the spline above gives the same result as before.
+
+```{r Pass-the-fitted-curve}
 ```
 
-`k` is the GI multiplier. The noise floor is the expected raw ICI under
-perfect calibration. At or below that floor, GI returns zero for the ICI
-and its percentiles.
+The smoother can be a `loess()` fit, a binomial `glm()` (as above) or
+`mgcv::gam()` fit, or an `rms::lrm()` fit. A LOESS curve
+differs from the spline, and so do its estimates.
 
-## Compare all four methods
-
-The plug-in methods subtract an estimated bias at each observation. Local
-plug-in clips negative values to zero before averaging. Global plug-in
-clips the mean after averaging. Both use the local values for percentiles.
-Compare the four ICI estimates on the same curve, in **percentage points**.
-
-```{r Compare-methods-in-percentage-points, echo=1:2, results="hide"}
+```{r Use-a-loess-curve}
 ```
 
-```{r ici-table, echo=FALSE, warning=FALSE}
-knitr::kable(comparison, format = "pipe", digits = 3, format.args = list(nsmall = 3))
+LOESS treats the outcome as continuous, so its standard errors are larger
+than the spline's. Here the raw ICI falls below the noise floor, so global
+inversion returns zero.
+
+::: {style="color: #8b1a1a; background: #fdecea; border-left: 4px solid #c62828; padding: 0.6em 1em; margin: 1em 0;"}
+**Fit the smoother to the validation data, with the predicted risk as its only
+predictor.** If the predictor is a precomputed log-odds, or the data have
+changed since fitting, supply the predicted risks as `p`.
+:::
+
+### Input method 3: the calibration curve object from another package
+
+`cal_summary()` currently accepts the calibration curve object of the
+pmcalibration package, which reports the ICI (`Eavg`), E50 and E90. Evaluate
+its curve at each prediction, with pointwise standard errors, and pass the
+result to `cal_summary()`. This also works for time-to-event outcomes.
+
+```{r pmcalibration, eval = FALSE}
+library(pmcalibration)
+pmc <- pmcalibration(y = validation$day30, p = validation$risk,
+                     ci = "pw", eval = validation$risk)
+cal_summary(curve = pmc, q = c(0.5, 0.9))
 ```
 
-## Check the correction against a large sample
-
-GUSTO is large enough to see what the ICI looks like with little sampling
-noise. Apply the same model to all remaining patients and compute the raw ICI.
-
-```{r reference-ici}
-rest <- gusto[rows[-(1:1500)], ]
-rest$risk <- predict(risk_model, newdata = rest, type = "response")
-curve_rest <- glm(day30 ~ splines::ns(qlogis(risk), df = 3),
-                  data = rest, family = binomial())
-fit_rest <- predict(curve_rest, type = "response", se.fit = TRUE)
-reference <- cal_summary(fit_rest$fit - rest$risk, fit_rest$se.fit)$raw[["ICI"]]
-```
-
-In these `r format(nrow(rest), big.mark = ",")` patients, the raw ICI is
-**`r pp(reference)` percentage points**. At this sample size sampling noise
-adds little, so this is close to the model's true ICI. In the validation
-sample of `r format(nrow(validation), big.mark = ",")`, the raw ICI was
-`r pp(gi$raw[["ICI"]])` points, and global inversion moved it to `r pp(gi$estimate[["ICI"]])`.
+::: {style="color: #8b1a1a; background: #fdecea; border-left: 4px solid #c62828; padding: 0.6em 1em; margin: 1em 0;"}
+**Call `pmcalibration()` with `ci = "pw"` and `eval = p`**; otherwise
+`cal_summary()` stops.
+:::

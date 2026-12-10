@@ -14,5 +14,9 @@ print.cal_summary <- function(x, digits = max(3L, getOption("digits") - 3L), ...
     if (!is.na(d$k)) cat("; GI multiplier k: ", format(d$k, digits = digits), sep = "")
     cat("\n")
   }
+  if (x$method == "gi" && x$estimate[["ICI"]] == 0 && x$raw[["ICI"]] > 0) {
+    cat("\nThe raw ICI is at or below the noise floor, its expected value under\n",
+        "perfect calibration, so global inversion returns zero.\n", sep = "")
+  }
   invisible(x)
 }

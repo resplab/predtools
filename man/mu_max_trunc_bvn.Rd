@@ -34,3 +34,7 @@ A scalar value for the expected value
 Calculates the expected value of the maximum of two random variables with zero-truncated bivariate normal distribution
 Takes a vector of mean and a 2X2 covariance matrix
 }
+\details{
+Deprecated and to be removed in a future release. See the voipred
+  package (\url{https://amirfarahmand0.github.io/voipred/}) for value-of-information analysis.
+}

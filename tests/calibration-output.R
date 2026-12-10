@@ -29,7 +29,7 @@ stopifnot(is.numeric(result$estimate), identical(class(result$estimate), "numeri
 labels <- c(lp = "local plug-in", gp = "global plug-in", li = "local inversion",
             gi = "global inversion")
 for (method in names(labels)) {
-  fit <- cal_summary(e, se, method, q = 0.5, details = TRUE)
+  fit <- cal_summary(e, se, method = method, q = 0.5, details = TRUE)
   lines <- capture.output(print(fit, digits = 10))
   stopifnot(any(grepl(labels[[method]], lines, fixed = TRUE)),
             any(grepl("Observations: 2", lines, fixed = TRUE)),

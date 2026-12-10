@@ -51,7 +51,7 @@ stopifnot(
 probs <- c(0.9, 0.5, 0.975)
 for (method in methods) {
   pointwise <- abs_err[[if (method == "gp") "lp" else method]]
-  r <- cal_summary(ehat, se, method, q = probs)
+  r <- cal_summary(ehat, se, method = method, q = probs)
   stopifnot(
     identical(names(r$estimate), c("ICI", "E90", "E50", "E97.5")),
     identical(names(r$raw), names(r$estimate)),

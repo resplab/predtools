@@ -4,15 +4,31 @@
 \alias{cal_summary}
 \title{Summarize absolute calibration error}
 \usage{
-cal_summary(ehat, se, method = "gi", q = NULL, details = FALSE)
+cal_summary(
+  ehat = NULL,
+  se = NULL,
+  curve = NULL,
+  p = NULL,
+  method = "gi",
+  q = NULL,
+  details = FALSE
+)
 }
 \arguments{
 \item{ehat}{Signed errors, one per validation observation. Subtract each
 model prediction from its fitted calibration curve value.}
 
 \item{se}{Positive standard errors of those fitted values, in the same order.
-Supply both inputs as finite numeric vectors or one-column matrices of
+Supply \code{ehat} and \code{se} as finite numeric vectors or one-column matrices of
 equal, nonzero length. For binary outcomes, use the probability scale.}
+
+\item{curve}{Instead of \code{ehat} and \code{se}, a fitted calibration curve: a
+\code{\link[stats:loess]{stats::loess()}} fit, a binomial \code{\link[stats:glm]{stats::glm()}} or \code{mgcv::gam()} fit, an
+\code{rms::lrm()} fit, or a \code{pmcalibration} object. See Details.}
+
+\item{p}{Optional, with a fitted smoother as \code{curve}: the predicted risks of
+the observations used to fit it, in the same order. By default they are
+recovered from the curve's data.}
 
 \item{method}{\code{"gi"} (global inversion, the default), \code{"li"} (local
 inversion), \code{"gp"} (global plug-in), or \code{"lp"} (local plug-in).}
@@ -49,6 +65,33 @@ of absolute calibration error, both raw and bias-corrected. Global inversion
 is the default bias correction.
 }
 \details{
+Supply the calibration curve in one of three ways:\tabular{ll}{
+   Call \tab Input \cr
+   \code{cal_summary(ehat = , se = )} \tab fitted values and SEs from any smoother \cr
+   \code{cal_summary(curve = )} \tab a fitted smoother object (e.g., LOESS) \cr
+   \code{cal_summary(curve = )} \tab the calibration curve object from another package (currently pmcalibration) \cr
+}
+
+\itemize{
+\item \strong{Fitted values and SEs.} This is the general form, as in the paper.
+Only values impossible on the probability scale (\code{abs(ehat) > 1}) are
+rejected; the scale, the sign convention and whether \code{se} holds standard
+errors cannot be checked.
+\item \strong{A fitted smoother.} The predicted risk, or its log-odds, must be the
+curve's only predictor. \code{cal_summary()} takes the fitted values and their
+standard errors from the curve's \code{predict()} method. Unless \code{p} is
+supplied, it looks up the predicted risks in the curve's data. Either
+way, it re-predicts the curve at \code{p} and stops unless this reproduces
+the curve's fitted values, so risks of other observations, in another
+order or on another scale, are rejected. Rows the curve dropped for
+missing values are dropped from \code{p}. Supply \code{p} if the curve's
+predictor is a precomputed log-odds, or its data are no longer available.
+\item \strong{A pmcalibration object.} Create it with
+\code{pmcalibration::pmcalibration(y, p, ci = "pw", eval = p)}, so that the
+curve and its standard errors are evaluated at each prediction. Binary
+and time-to-event outcomes are supported.
+}
+
 The raw ICI is \code{mean(abs(ehat))}. Sampling noise can change the
 sign of an estimated gap, inflating its absolute value on average. The
 corrections assume approximately normal estimates centered on the true
@@ -118,6 +161,13 @@ names(info$curves)
 
 # Inspect individual estimates
 head(info$curves, 3)
+
+# Pass the fitted curve
+cal_summary(curve = curve)  # same as above
+
+# Use a loess curve
+smooth <- loess(day30 ~ risk, data = validation)
+cal_summary(curve = smooth)
 
 # Compare methods in percentage points
 get_ici <- function(method) {

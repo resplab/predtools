@@ -7,9 +7,16 @@
 #' @param zs vector of risk thresholds at which EVPI is to be calculated
 #' @param weights (optional) observation weights 
 #' @return Returns a data frame containing thresholds, EVPIs, and some auxilary output.
+#' @details Deprecated and to be removed in a future release. See the voipred
+#'   package (\url{https://amirfarahmand0.github.io/voipred/}) for value-of-information analysis.
 #' @export
 evpi_val <- function(Y, pi, method=c("bootstrap","bayesian_bootstrap","asymptotic"), n_sim=1000, zs=(0:99)/100, weights=NULL)
 {
+  voi_deprecated("evpi_val")
+  # evpi_val() calls the other deprecated functions; warn once, not per call.
+  old <- voi_state$quiet
+  voi_state$quiet <- TRUE
+  on.exit(voi_state$quiet <- old, add = TRUE)
   n <- length(Y)
   
   if(method=="asymptotic")
@@ -87,8 +94,11 @@ evpi_val <- function(Y, pi, method=c("bootstrap","bayesian_bootstrap","asymptoti
 #' @param rho Correlation coefficient of the two random variables
 #' @param precision Numerical precision value
 #' @return A scalar value for the expected value
+#' @details Deprecated and to be removed in a future release. See the voipred
+#'   package (\url{https://amirfarahmand0.github.io/voipred/}) for value-of-information analysis.
 #' @export
 mu_max_trunc_bvn <-function(mu1, mu2, sigma1, sigma2, rho, precision=.Machine$double.eps) {
+  voi_deprecated("mu_max_trunc_bvn")
   
   # indicator function:
   # returns 1 if the condition is true
@@ -175,8 +185,11 @@ mu_max_trunc_bvn <-function(mu1, mu2, sigma1, sigma2, rho, precision=.Machine$do
 #' @param z Decision threshold at which the NBs are calculated
 #' @param weights Optinal - observation weights
 #' @return Two means, two SDs, and one correlation coefficient. First element is for the model and second is for treating all
+#' @details Deprecated and to be removed in a future release. See the voipred
+#'   package (\url{https://amirfarahmand0.github.io/voipred/}) for value-of-information analysis.
 #' @export
 calc_NB_moments <- function(Y,pi,z,weights=NULL){
+  voi_deprecated("calc_NB_moments")
   # set up
   n <- length(Y)
   a <- as.numeric(pi>z)
@@ -213,9 +226,15 @@ calc_NB_moments <- function(Y,pi,z,weights=NULL){
   return(c(mu1=mu[1],mu2=mu[2],sigma1=sqrt(sig11),sigma2=sqrt(sig22),rho=cor_coefficient))
 }
 
+# The value-of-information functions are moving to the voipred package.
+voipred_url <- "https://amirfarahmand0.github.io/voipred/"
+voi_state <- new.env(parent = emptyenv())
+voi_state$quiet <- FALSE
 
-
-
-
-
-
+voi_deprecated <- function(name) {
+  if (isTRUE(voi_state$quiet)) return(invisible(NULL))
+  .Deprecated(msg = paste0(
+    name, "() is deprecated and will be removed from predtools in a future ",
+    "release. Value-of-information analysis for prediction models is now in ",
+    "the voipred package (", voipred_url, "); see its evpi() function."))
+}
