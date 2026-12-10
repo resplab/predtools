@@ -91,22 +91,6 @@ predictor is a precomputed log-odds, or its data are no longer available.
 curve and its standard errors are evaluated at each prediction. Binary
 and time-to-event outcomes are supported.
 }
-
-The raw ICI is \code{mean(abs(ehat))}. Sampling noise can change the
-sign of an estimated gap, inflating its absolute value on average. The
-corrections assume approximately normal estimates centered on the true
-signed gaps.
-
-Global inversion (GI) scales the absolute gaps by one multiplier so their
-expected mean absolute value under sampling noise matches the raw ICI.
-If the raw ICI is at or below the noise floor, \code{sqrt(2 / pi) * mean(se)},
-GI returns zero for the ICI and its percentiles. Local inversion (LI)
-solves this equation separately for each observation.
-
-Both plug-in methods subtract the estimated folding bias at each point.
-LP clips negative values to zero before averaging. GP clips the mean after
-averaging. Both use the LP values for percentiles. All percentiles use
-\code{\link[stats:quantile]{stats::quantile()}} with \code{type = 7}.
 }
 \section{GUSTO example}{
 

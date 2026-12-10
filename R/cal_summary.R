@@ -48,22 +48,6 @@
 #'     curve and its standard errors are evaluated at each prediction. Binary
 #'     and time-to-event outcomes are supported.
 #'
-#'   The raw ICI is `mean(abs(ehat))`. Sampling noise can change the
-#'   sign of an estimated gap, inflating its absolute value on average. The
-#'   corrections assume approximately normal estimates centered on the true
-#'   signed gaps.
-#'
-#'   Global inversion (GI) scales the absolute gaps by one multiplier so their
-#'   expected mean absolute value under sampling noise matches the raw ICI.
-#'   If the raw ICI is at or below the noise floor, `sqrt(2 / pi) * mean(se)`,
-#'   GI returns zero for the ICI and its percentiles. Local inversion (LI)
-#'   solves this equation separately for each observation.
-#'
-#'   Both plug-in methods subtract the estimated folding bias at each point.
-#'   LP clips negative values to zero before averaging. GP clips the mean after
-#'   averaging. Both use the LP values for percentiles. All percentiles use
-#'   [stats::quantile()] with `type = 7`.
-#'
 #' @return An object of class `"cal_summary"`, a list with elements
 #'   * `estimate`: the bias-corrected statistics, a named numeric vector with
 #'     `ICI` first and then one percentile per `q` level (`E50`, `E90`,
