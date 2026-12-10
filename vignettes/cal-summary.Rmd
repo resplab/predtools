@@ -51,11 +51,6 @@ error of the fitted risk.
 ```{r Fit-the-calibration-curve}
 ```
 
-::: {style="color: #8b1a1a; background: #fdecea; border-left: 4px solid #c62828; padding: 0.6em 1em; margin: 1em 0;"}
-**Not checked:** that `ehat` is fitted minus predicted risk and `se` holds its
-standard errors, both on the probability scale (`type = "response"`).
-:::
-
 ```{r Default-ICI}
 ```
 

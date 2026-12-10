@@ -1,3 +1,7 @@
+# predtools (development version)
+
+* `cal_summary` vignette: remove the note on inputs that cannot be checked.
+
 # predtools 0.0.5
 
 * `cal_summary()` now takes the calibration curve in three ways: fitted values
