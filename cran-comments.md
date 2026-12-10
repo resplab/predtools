@@ -19,10 +19,11 @@ and will confirm the change by email.
 ## Test environments
 
 * local Windows 11, R 4.6.1
+* win-builder, R-devel (2026-12-09 r91045 ucrt), Windows Server 2022
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+0 errors | 0 warnings | 1 note (in both environments)
 
 * The note is the maintainer change described above.
 
