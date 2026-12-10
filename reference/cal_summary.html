@@ -79,7 +79,15 @@ is the default bias correction.</p>
     </div>
 
     <div id="ref-usage">
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cal_summary</span><span class="op">(</span><span class="va">ehat</span>, <span class="va">se</span>, method <span class="op">=</span> <span class="st">"gi"</span>, q <span class="op">=</span> <span class="cn">NULL</span>, details <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cal_summary</span><span class="op">(</span></span>
+<span>  ehat <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  se <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  curve <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  p <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"gi"</span>,</span>
+<span>  q <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  details <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -93,8 +101,20 @@ model prediction from its fitted calibration curve value.</p></dd>
 
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
 <dd><p>Positive standard errors of those fitted values, in the same order.
-Supply both inputs as finite numeric vectors or one-column matrices of
+Supply <code>ehat</code> and <code>se</code> as finite numeric vectors or one-column matrices of
 equal, nonzero length. For binary outcomes, use the probability scale.</p></dd>
+
+
+<dt id="arg-curve">curve<a class="anchor" aria-label="anchor" href="#arg-curve"></a></dt>
+<dd><p>Instead of <code>ehat</code> and <code>se</code>, a fitted calibration curve: a
+<code><a href="https://rdrr.io/r/stats/loess.html" class="external-link">stats::loess()</a></code> fit, a binomial <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> or <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> fit, an
+<code>rms::lrm()</code> fit, or a <code>pmcalibration</code> object. See Details.</p></dd>
+
+
+<dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
+<dd><p>Optional, with a fitted smoother as <code>curve</code>: the predicted risks of
+the observations used to fit it, in the same order. By default they are
+recovered from the curve's data.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -131,7 +151,24 @@ GP keeps its unclipped values.</p></li>
     </div>
     <div id="details">
     <h2>Details</h2>
-    <p>The raw ICI is <code>mean(abs(ehat))</code>. Sampling noise can change the
+    <p>Supply the calibration curve in one of three ways:</p><table class="table table"><tr><td>Call</td><td>Input</td></tr><tr><td><code>cal_summary(ehat = , se = )</code></td><td>fitted values and SEs from any smoother</td></tr><tr><td><code>cal_summary(curve = )</code></td><td>a fitted smoother object (e.g., LOESS)</td></tr><tr><td><code>cal_summary(curve = )</code></td><td>the calibration curve object from another package (currently pmcalibration)</td></tr></table><ul><li><p><strong>Fitted values and SEs.</strong> This is the general form, as in the paper.
+Only values impossible on the probability scale (<code>abs(ehat) &gt; 1</code>) are
+rejected; the scale, the sign convention and whether <code>se</code> holds standard
+errors cannot be checked.</p></li>
+<li><p><strong>A fitted smoother.</strong> The predicted risk, or its log-odds, must be the
+curve's only predictor. <code>cal_summary()</code> takes the fitted values and their
+standard errors from the curve's <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> method. Unless <code>p</code> is
+supplied, it looks up the predicted risks in the curve's data. Either
+way, it re-predicts the curve at <code>p</code> and stops unless this reproduces
+the curve's fitted values, so risks of other observations, in another
+order or on another scale, are rejected. Rows the curve dropped for
+missing values are dropped from <code>p</code>. Supply <code>p</code> if the curve's
+predictor is a precomputed log-odds, or its data are no longer available.</p></li>
+<li><p><strong>A pmcalibration object.</strong> Create it with
+<code>pmcalibration::pmcalibration(y, p, ci = "pw", eval = p)</code>, so that the
+curve and its standard errors are evaluated at each prediction. Binary
+and time-to-event outcomes are supported.</p></li>
+</ul><p>The raw ICI is <code>mean(abs(ehat))</code>. Sampling noise can change the
 sign of an estimated gap, inflating its absolute value on average. The
 corrections assume approximately normal estimates centered on the true
 signed gaps.</p>
@@ -238,6 +275,24 @@ prediction models. <a href="https://doi.org/10.48550/arXiv.2611.33846" class="ex
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.03716474 0.098517660 0.03716474 4.696875e-02 0.021271513</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 -0.01302021 0.005395684 0.01302021 2.822084e-05 0.007452211</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.02399027 0.029098451 0.02399027 6.699220e-03 0.013731010</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Pass the fitted curve</span></span></span>
+<span class="r-in"><span><span class="fu">cal_summary</span><span class="op">(</span>curve <span class="op">=</span> <span class="va">curve</span><span class="op">)</span>  <span class="co"># same as above</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Raw and bias-corrected calibration error (global inversion)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        Raw Corrected Subtracted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ICI 0.0123  0.007038   0.005259</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Use a loess curve</span></span></span>
+<span class="r-in"><span><span class="va">smooth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/loess.html" class="external-link">loess</a></span><span class="op">(</span><span class="va">day30</span> <span class="op">~</span> <span class="va">risk</span>, data <span class="op">=</span> <span class="va">validation</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">cal_summary</span><span class="op">(</span>curve <span class="op">=</span> <span class="va">smooth</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Raw and bias-corrected calibration error (global inversion)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         Raw Corrected Subtracted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ICI 0.01067         0    0.01067</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The raw ICI is at or below the noise floor, its expected value under</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> perfect calibration, so global inversion returns zero.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Compare methods in percentage points</span></span></span>
 <span class="r-in"><span><span class="va">get_ici</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span></span>

@@ -71,7 +71,9 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.0.4" id="predtools-004">predtools 0.0.4<a class="anchor" aria-label="anchor" href="#predtools-004"></a></h2>
-<ul><li>Add <code><a href="../reference/cal_summary.html">cal_summary()</a></code> to report the integrated calibration index and percentiles of absolute calibration error, raw and bias-corrected. Global inversion is the default bias correction.</li>
+<ul><li>Add <code><a href="../reference/cal_summary.html">cal_summary()</a></code> to report the integrated calibration index and percentiles of absolute calibration error, raw and bias-corrected. Global inversion is the default bias correction. Supply the calibration curve as fitted values and their standard errors (<code>ehat</code>, <code>se</code>), as a fitted smoother (<code>curve</code>: a <code><a href="https://rdrr.io/r/stats/loess.html" class="external-link">loess()</a></code>, binomial <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code>, or <code>rms::lrm()</code> fit), or as a pmcalibration object (<code>curve</code>).</li>
+<li>
+<code><a href="../reference/evpi_val.html">evpi_val()</a></code>, <code><a href="../reference/mu_max_trunc_bvn.html">mu_max_trunc_bvn()</a></code>, and <code><a href="../reference/calc_NB_moments.html">calc_NB_moments()</a></code> are deprecated in favour of the voipred package (<a href="https://amirfarahmand0.github.io/voipred/" class="external-link uri">https://amirfarahmand0.github.io/voipred/</a>). They still work but now warn; they will be removed in a future release.</li>
 <li>The maintainer is now Mohsen Sadatsafavi.</li>
 <li>Correct the descriptions of <code>sho</code>, <code>hig</code>, and <code>hrt</code> in the <code>gusto</code> help page, and document <code>age</code>, <code>sex</code>, and <code>hyp</code>.</li>
 </ul></div>
