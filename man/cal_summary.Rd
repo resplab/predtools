@@ -65,28 +65,31 @@ of absolute calibration error, both raw and bias-corrected. Global inversion
 is the default bias correction.
 }
 \details{
-Supply the calibration curve in one of three ways:\tabular{ll}{
-   Call \tab Input \cr
-   \code{cal_summary(ehat = , se = )} \tab fitted values and SEs from any smoother \cr
-   \code{cal_summary(curve = )} \tab a fitted smoother object (e.g., LOESS) \cr
-   \code{cal_summary(curve = )} \tab the calibration curve object from another package (currently pmcalibration) \cr
+There are three different ways to call \code{cal_summary()}:\tabular{cll}{
+   Input method \tab Call \tab Input \cr
+   1 \tab \code{cal_summary(ehat = , se = )} \tab fitted values and SEs from any smoother \cr
+   2 \tab \verb{cal_summary(curve = , [p = ])} \tab a fitted smoother object (e.g., LOESS) \cr
+   3 \tab \code{cal_summary(curve = )} \tab the calibration curve object from another package (currently pmcalibration) \cr
 }
 
-\itemize{
-\item \strong{Fitted values and SEs.} This is the general form, as in the paper.
-Only values impossible on the probability scale (\code{abs(ehat) > 1}) are
-rejected; the scale, the sign convention and whether \code{se} holds standard
-errors cannot be checked.
-\item \strong{A fitted smoother.} The predicted risk, or its log-odds, must be the
-curve's only predictor. \code{cal_summary()} takes the fitted values and their
+\enumerate{
+\item \strong{\code{cal_summary(ehat = , se = )}: fitted values and SEs.} This is the
+general form, as in the paper. Only values impossible on the
+probability scale (\code{abs(ehat) > 1}) are rejected; the scale, the sign
+convention and whether \code{se} holds standard errors cannot be checked.
+\item \strong{\verb{cal_summary(curve = , [p = ])}: a fitted smoother.} The curve can be
+a \code{\link[stats:loess]{stats::loess()}} fit, a binomial \code{\link[stats:glm]{stats::glm()}} or \code{mgcv::gam()} fit,
+or an \code{rms::lrm()} fit, with the predicted risk, or its log-odds, as its
+only predictor. \code{cal_summary()} takes the fitted values and their
 standard errors from the curve's \code{predict()} method. Unless \code{p} is
 supplied, it looks up the predicted risks in the curve's data. Either
 way, it re-predicts the curve at \code{p} and stops unless this reproduces
 the curve's fitted values, so risks of other observations, in another
 order or on another scale, are rejected. Rows the curve dropped for
 missing values are dropped from \code{p}. Supply \code{p} if the curve's
-predictor is a precomputed log-odds, or its data are no longer available.
-\item \strong{A pmcalibration object.} Create it with
+predictor is a precomputed log-odds, or its data are no longer
+available.
+\item \strong{\code{cal_summary(curve = )}: a pmcalibration object.} Create it with
 \code{pmcalibration::pmcalibration(y, p, ci = "pw", eval = p)}, so that the
 curve and its standard errors are evaluated at each prediction. Binary
 and time-to-event outcomes are supported.

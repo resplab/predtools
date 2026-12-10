@@ -22,31 +22,34 @@
 #' @param details If `TRUE`, also return the noise floor, the GI multiplier and
 #'   the pointwise values.
 #'
-#' @details Supply the calibration curve in one of three ways:
+#' @details There are three different ways to call `cal_summary()`:
 #'
-#'   | Call | Input |
-#'   |:-----|:------|
-#'   | `cal_summary(ehat = , se = )` | fitted values and SEs from any smoother |
-#'   | `cal_summary(curve = )` | a fitted smoother object (e.g., LOESS) |
-#'   | `cal_summary(curve = )` | the calibration curve object from another package (currently pmcalibration) |
+#'   | Input method | Call | Input |
+#'   |:-:|:-----|:------|
+#'   | 1 | `cal_summary(ehat = , se = )` | fitted values and SEs from any smoother |
+#'   | 2 | `cal_summary(curve = , [p = ])` | a fitted smoother object (e.g., LOESS) |
+#'   | 3 | `cal_summary(curve = )` | the calibration curve object from another package (currently pmcalibration) |
 #'
-#'   * **Fitted values and SEs.** This is the general form, as in the paper.
-#'     Only values impossible on the probability scale (`abs(ehat) > 1`) are
-#'     rejected; the scale, the sign convention and whether `se` holds standard
-#'     errors cannot be checked.
-#'   * **A fitted smoother.** The predicted risk, or its log-odds, must be the
-#'     curve's only predictor. `cal_summary()` takes the fitted values and their
-#'     standard errors from the curve's `predict()` method. Unless `p` is
-#'     supplied, it looks up the predicted risks in the curve's data. Either
-#'     way, it re-predicts the curve at `p` and stops unless this reproduces
-#'     the curve's fitted values, so risks of other observations, in another
-#'     order or on another scale, are rejected. Rows the curve dropped for
-#'     missing values are dropped from `p`. Supply `p` if the curve's
-#'     predictor is a precomputed log-odds, or its data are no longer available.
-#'   * **A pmcalibration object.** Create it with
-#'     `pmcalibration::pmcalibration(y, p, ci = "pw", eval = p)`, so that the
-#'     curve and its standard errors are evaluated at each prediction. Binary
-#'     and time-to-event outcomes are supported.
+#'   1. **`cal_summary(ehat = , se = )`: fitted values and SEs.** This is the
+#'      general form, as in the paper. Only values impossible on the
+#'      probability scale (`abs(ehat) > 1`) are rejected; the scale, the sign
+#'      convention and whether `se` holds standard errors cannot be checked.
+#'   2. **`cal_summary(curve = , [p = ])`: a fitted smoother.** The curve can be
+#'      a [stats::loess()] fit, a binomial [stats::glm()] or `mgcv::gam()` fit,
+#'      or an `rms::lrm()` fit, with the predicted risk, or its log-odds, as its
+#'      only predictor. `cal_summary()` takes the fitted values and their
+#'      standard errors from the curve's `predict()` method. Unless `p` is
+#'      supplied, it looks up the predicted risks in the curve's data. Either
+#'      way, it re-predicts the curve at `p` and stops unless this reproduces
+#'      the curve's fitted values, so risks of other observations, in another
+#'      order or on another scale, are rejected. Rows the curve dropped for
+#'      missing values are dropped from `p`. Supply `p` if the curve's
+#'      predictor is a precomputed log-odds, or its data are no longer
+#'      available.
+#'   3. **`cal_summary(curve = )`: a pmcalibration object.** Create it with
+#'      `pmcalibration::pmcalibration(y, p, ci = "pw", eval = p)`, so that the
+#'      curve and its standard errors are evaluated at each prediction. Binary
+#'      and time-to-event outcomes are supported.
 #'
 #' @return An object of class `"cal_summary"`, a list with elements
 #'   * `estimate`: the bias-corrected statistics, a named numeric vector with
