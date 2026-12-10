@@ -2,7 +2,6 @@
 #' @import pROC
 #' @import ggplot2
 #' @import dplyr
-#' @importFrom mvtnorm pmvnorm
 #' @import magrittr
 #' @importFrom graphics lines par
 #' @importFrom RConics cubic

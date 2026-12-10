@@ -1,14 +1,16 @@
 ## Submission
 
-This is an update of predtools (0.0.3 to 0.0.4). It adds `cal_summary()`, which
-computes bias-corrected summaries of calibration error (the integrated
-calibration index and percentiles of absolute calibration error), with a new
-vignette. It also fixes the Rd markup flagged in CRAN's checks of 0.0.3 (lost
-braces in \itemize) and corrects the descriptions of three variables of the
-`gusto` dataset. The value-of-information functions `evpi_val()`,
-`mu_max_trunc_bvn()`, and `calc_NB_moments()` are deprecated (they still work
-but warn) ahead of their move to a separate package; neither reverse
-dependency uses them.
+This is an update of predtools (0.0.3 to 0.0.5; 0.0.4 was released on GitHub
+only). It adds `cal_summary()`, which computes bias-corrected summaries of
+calibration error (the integrated calibration index and percentiles of absolute
+calibration error), with a new vignette. It also fixes the Rd markup flagged in
+CRAN's checks of 0.0.3 (lost braces in \itemize) and corrects the descriptions
+of three variables of the `gusto` dataset.
+
+The value-of-information functions `evpi_val()`, `mu_max_trunc_bvn()`, and
+`calc_NB_moments()` have moved to a separate package; they are now defunct
+stubs that point there, and the vignette built on them is removed. Neither
+reverse dependency uses them. predtools no longer imports mvtnorm.
 
 This submission also changes the maintainer from Amin Adibi to Mohsen
 Sadatsafavi, an existing author of the package. Amin Adibi remains an author

@@ -1,6 +1,6 @@
 Package: predtools
 Title: Prediction Model Tools
-Version: 0.0.4
+Version: 0.0.5
 Authors@R: c(
     person(given = "Mohsen",
            family = "Sadatsafavi",
@@ -30,8 +30,7 @@ Imports:
     RConics,
     ggplot2,
     dplyr,
-    magrittr,
-    mvtnorm
+    magrittr
 LinkingTo: Rcpp
 Suggests: 
     mgcv,
