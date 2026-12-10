@@ -151,37 +151,27 @@ GP keeps its unclipped values.</p></li>
     </div>
     <div id="details">
     <h2>Details</h2>
-    <p>Supply the calibration curve in one of three ways:</p><table class="table table"><tr><td>Call</td><td>Input</td></tr><tr><td><code>cal_summary(ehat = , se = )</code></td><td>fitted values and SEs from any smoother</td></tr><tr><td><code>cal_summary(curve = )</code></td><td>a fitted smoother object (e.g., LOESS)</td></tr><tr><td><code>cal_summary(curve = )</code></td><td>the calibration curve object from another package (currently pmcalibration)</td></tr></table><ul><li><p><strong>Fitted values and SEs.</strong> This is the general form, as in the paper.
-Only values impossible on the probability scale (<code>abs(ehat) &gt; 1</code>) are
-rejected; the scale, the sign convention and whether <code>se</code> holds standard
-errors cannot be checked.</p></li>
-<li><p><strong>A fitted smoother.</strong> The predicted risk, or its log-odds, must be the
-curve's only predictor. <code>cal_summary()</code> takes the fitted values and their
+    <p>There are three different ways to call <code>cal_summary()</code>:</p><table class="table table"><tr><td>Input method</td><td>Call</td><td>Input</td></tr><tr><td>1</td><td><code>cal_summary(ehat = , se = )</code></td><td>fitted values and SEs from any smoother</td></tr><tr><td>2</td><td><code>cal_summary(curve = , [p = ])</code></td><td>a fitted smoother object (e.g., LOESS)</td></tr><tr><td>3</td><td><code>cal_summary(curve = )</code></td><td>the calibration curve object from another package (currently pmcalibration)</td></tr></table><ol><li><p><strong><code>cal_summary(ehat = , se = )</code>: fitted values and SEs.</strong> This is the
+general form, as in the paper. Only values impossible on the
+probability scale (<code>abs(ehat) &gt; 1</code>) are rejected; the scale, the sign
+convention and whether <code>se</code> holds standard errors cannot be checked.</p></li>
+<li><p><strong><code>cal_summary(curve = , [p = ])</code>: a fitted smoother.</strong> The curve can be
+a <code><a href="https://rdrr.io/r/stats/loess.html" class="external-link">stats::loess()</a></code> fit, a binomial <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> or <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> fit,
+or an <code>rms::lrm()</code> fit, with the predicted risk, or its log-odds, as its
+only predictor. <code>cal_summary()</code> takes the fitted values and their
 standard errors from the curve's <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> method. Unless <code>p</code> is
 supplied, it looks up the predicted risks in the curve's data. Either
 way, it re-predicts the curve at <code>p</code> and stops unless this reproduces
 the curve's fitted values, so risks of other observations, in another
 order or on another scale, are rejected. Rows the curve dropped for
 missing values are dropped from <code>p</code>. Supply <code>p</code> if the curve's
-predictor is a precomputed log-odds, or its data are no longer available.</p></li>
-<li><p><strong>A pmcalibration object.</strong> Create it with
+predictor is a precomputed log-odds, or its data are no longer
+available.</p></li>
+<li><p><strong><code>cal_summary(curve = )</code>: a pmcalibration object.</strong> Create it with
 <code>pmcalibration::pmcalibration(y, p, ci = "pw", eval = p)</code>, so that the
 curve and its standard errors are evaluated at each prediction. Binary
 and time-to-event outcomes are supported.</p></li>
-</ul><p>The raw ICI is <code>mean(abs(ehat))</code>. Sampling noise can change the
-sign of an estimated gap, inflating its absolute value on average. The
-corrections assume approximately normal estimates centered on the true
-signed gaps.</p>
-<p>Global inversion (GI) scales the absolute gaps by one multiplier so their
-expected mean absolute value under sampling noise matches the raw ICI.
-If the raw ICI is at or below the noise floor, <code>sqrt(2 / pi) * mean(se)</code>,
-GI returns zero for the ICI and its percentiles. Local inversion (LI)
-solves this equation separately for each observation.</p>
-<p>Both plug-in methods subtract the estimated folding bias at each point.
-LP clips negative values to zero before averaging. GP clips the mean after
-averaging. Both use the LP values for percentiles. All percentiles use
-<code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code> with <code>type = 7</code>.</p>
-    </div>
+</ol></div>
     <div id="gusto-example">
     <h2>GUSTO example</h2>
 
