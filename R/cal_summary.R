@@ -170,12 +170,12 @@ pmcalibration_inputs <- function(x) {
   how <- 'Call pmcalibration() with ci = "pw" and eval = p.'
   curve <- x$plot
   if (is.null(curve$p_c_plot_se)) {
-    stop("The pmcalibration object has no pointwise standard errors. ", how)
+    stop(call. = FALSE, "The pmcalibration object has no pointwise standard errors. ", how)
   }
   patients <- x$p_c
   if (length(curve$p) != nrow(patients) ||
       !isTRUE(all.equal(unname(curve$p), unname(patients$p)))) {
-    stop("The pmcalibration curve was not evaluated at the observed predictions. ", how)
+    stop(call. = FALSE, "The pmcalibration curve was not evaluated at the observed predictions. ", how)
   }
   fit <- curve$p_c_plot
   se <- curve$p_c_plot_se
@@ -187,7 +187,7 @@ pmcalibration_inputs <- function(x) {
     fit <- 1 - exp(-fit)
   }
   if (!same_curve(fit)) {
-    stop("The pmcalibration curve at eval = p does not match its curve for each patient.")
+    stop(call. = FALSE, "The pmcalibration curve at eval = p does not match its curve for each patient.")
   }
   list(ehat = fit - curve$p, se = se)
 }
@@ -197,11 +197,11 @@ pmcalibration_inputs <- function(x) {
 # the log-odds scale often pass both checks, so these catch only gross errors.
 check_probability_scale <- function(ehat, se) {
   if (is.numeric(ehat) && any(abs(ehat[is.finite(ehat)]) > 1)) {
-    stop("ehat must be on the probability scale: a difference between two ",
+    stop(call. = FALSE, "ehat must be on the probability scale: a difference between two ",
          "probabilities lies between -1 and 1.")
   }
   if (is.numeric(se) && any(se[is.finite(se)] > 0.5)) {
-    warning("Some standard errors exceed 0.5, which is implausible on the ",
+    warning(call. = FALSE, "Some standard errors exceed 0.5, which is implausible on the ",
             "probability scale. Check that se holds standard errors of fitted ",
             "probabilities.")
   }
@@ -216,20 +216,20 @@ check_probability_scale <- function(ehat, se) {
 # and require it to reproduce the curve's own fitted values.
 fitted_curve_inputs <- function(fit, p = NULL) {
   if (inherits(fit, "lrm") && !identical(as.integer(fit$non.slopes), 1L)) {
-    stop("An lrm calibration curve must be for a binary outcome.")
+    stop(call. = FALSE, "An lrm calibration curve must be for a binary outcome.")
   }
   if (inherits(fit, "loess") && !all(fit$y %in% c(0, 1))) {
-    stop("A loess calibration curve must be fitted to a binary (0/1) outcome.")
+    stop(call. = FALSE, "A loess calibration curve must be fitted to a binary (0/1) outcome.")
   }
   if (inherits(fit, "glm") && !inherits(fit, "lrm") &&
       !stats::family(fit)$family %in% c("binomial", "quasibinomial")) {
-    stop("A glm or gam calibration curve must use a binomial family.")
+    stop(call. = FALSE, "A glm or gam calibration curve must use a binomial family.")
   }
   formula <- if (!is.null(fit$pred.formula)) fit$pred.formula else
     stats::delete.response(stats::terms(fit))
   variable <- all.vars(formula)
   if (length(variable) != 1L) {
-    stop("The calibration curve must have one predictor, the predicted risk ",
+    stop(call. = FALSE, "The calibration curve must have one predictor, the predicted risk ",
          "(found: ", paste(variable, collapse = ", "), "). Fit it as, for example, ",
          "glm(y ~ splines::ns(qlogis(p), 3), family = binomial).")
   }
@@ -237,15 +237,15 @@ fitted_curve_inputs <- function(fit, p = NULL) {
   if (recovered) {
     p <- curve_predictor(fit, variable)
     if (is.null(p)) {
-      stop("Could not recover the predicted risks from the curve: its predictor ",
+      stop(call. = FALSE, "Could not recover the predicted risks from the curve: its predictor ",
            "is not a risk between 0 and 1, or its data are no longer available. ",
            "Supply them: cal_summary(curve = fit, p = p).")
     }
   }
-  if (!is.numeric(p)) stop("p must be a numeric vector of predicted risks.")
+  if (!is.numeric(p)) stop(call. = FALSE, "p must be a numeric vector of predicted risks.")
   p <- as.vector(p)
   if (any(p < 0 | p > 1, na.rm = TRUE)) {
-    stop("p must hold predicted risks between 0 and 1, not log-odds or percentages.")
+    stop(call. = FALSE, "p must hold predicted risks between 0 and 1, not log-odds or percentages.")
   }
   own <- curve_fitted(fit)
   omitted <- curve_omitted(fit)
@@ -253,7 +253,7 @@ fitted_curve_inputs <- function(fit, p = NULL) {
     p <- p[-omitted]
   }
   if (length(p) != length(own)) {
-    stop("p must hold one predicted risk for each observation used to fit the curve.")
+    stop(call. = FALSE, "p must hold one predicted risk for each observation used to fit the curve.")
   }
   at <- function(x, se = FALSE) {
     curve_predict(fit, stats::setNames(data.frame(x), variable), se)
@@ -266,11 +266,11 @@ fitted_curve_inputs <- function(fit, p = NULL) {
     }
   }
   if (recovered) {
-    stop("The predicted risks found in the curve's data do not reproduce the ",
+    stop(call. = FALSE, "The predicted risks found in the curve's data do not reproduce the ",
          "curve; the data may have changed since it was fitted. Supply them: ",
          "cal_summary(curve = fit, p = p).")
   }
-  stop("p does not reproduce the fitted curve. Supply the predicted risks of ",
+  stop(call. = FALSE, "p does not reproduce the fitted curve. Supply the predicted risks of ",
        "the observations used to fit it, in the same order.")
 }
 

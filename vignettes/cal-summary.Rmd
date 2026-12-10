@@ -26,9 +26,8 @@ this bias. [ICI and error percentiles](https://doi.org/10.1002/sim.8281) ·
 ## Exemplary data preparation
 
 Predict 30-day mortality in GUSTO from seven patient characteristics (see
-`?gusto`). For this illustration, develop the model in a random sample of 500
-patients and assess it in another 1,000. A model developed in so small a sample
-is likely to be somewhat miscalibrated.
+`?gusto`). Develop the model in a random sample of 500 patients and validate
+it in another 1,000.
 
 ```{r Fit-the-mortality-model}
 ```
@@ -40,15 +39,14 @@ Supply the calibration curve in one of three ways:
 | Input method | Call | Input |
 |:-:|:-----|:------|
 | 1 | `cal_summary(ehat = , se = )` | fitted values and SEs from any smoother |
-| 2 | `cal_summary(curve = )` | a fitted smoother object (e.g., LOESS) |
+| 2 | `cal_summary(curve = , [p = ])` | a fitted smoother object (e.g., LOESS) |
 | 3 | `cal_summary(curve = )` | the calibration curve object from another package (currently pmcalibration) |
 
 ### Input method 1: fitted values and SEs from any smoother
 
-This is the general form, as in the paper. In the holdout, fit a binomial
-calibration curve using a natural spline of predicted log odds. At each
-patient's risk, subtract the predicted risk from the fitted event probability
-to get `ehat`. Take `se` from the fitted curve on the same probability scale.
+Fit a calibration curve in the validation data, here a binomial spline. `ehat`
+is the curve's fitted risk minus the predicted risk, and `se` is the standard
+error of the fitted risk.
 
 ```{r Fit-the-calibration-curve}
 ```
@@ -61,18 +59,8 @@ standard errors, both on the probability scale (`type = "response"`).
 ```{r Default-ICI}
 ```
 
-```{r interpret-gi, include=FALSE}
-gi <- cal_summary(ehat, se)
-pp <- function(x) sprintf("%.3f", 100 * x)
-```
-
-The printout uses probabilities, so 0.01 is one percentage point. Across
-these `r format(nrow(validation), big.mark = ",")` patients, the raw ICI was
-**`r pp(gi$raw[["ICI"]])` percentage points** and the global inversion (GI)
-estimate was **`r pp(gi$estimate[["ICI"]])` points**.
-
-The printout is for reading. The numbers are in `$estimate` (bias-corrected)
-and `$raw` (unadjusted), as plain named vectors.
+The printout uses probabilities, so 0.01 is one percentage point. The numbers
+are in `$estimate` (bias-corrected) and `$raw` (unadjusted).
 
 ```{r extract}
 result <- cal_summary(ehat, se)
@@ -85,36 +73,40 @@ absolute error, such as E50 and E90; see `?cal_summary`.
 
 ### Input method 2: a fitted smoother object (e.g., LOESS)
 
-`cal_summary()` can also take the fitted smoother itself. It finds the
-predicted risks in the smoother's data and computes `ehat` and `se` from its
-`predict()` method. Passing the spline above gives the same result as before.
+Pass the fitted smoother as `curve`. `cal_summary()` finds the predicted risks
+in the smoother's data. The spline above gives the same result as before.
 
 ```{r Pass-the-fitted-curve}
 ```
 
-The smoother can be a `loess()` fit, a binomial `glm()` (as above) or
-`mgcv::gam()` fit, or an `rms::lrm()` fit. A LOESS curve
-differs from the spline, and so do its estimates.
+The smoother can be a `loess()` fit, a binomial `glm()` or `mgcv::gam()` fit,
+or an `rms::lrm()` fit.
 
 ```{r Use-a-loess-curve}
 ```
 
-LOESS treats the outcome as continuous, so its standard errors are larger
-than the spline's. Here the raw ICI falls below the noise floor, so global
-inversion returns zero.
+**When `p` is required.** If the smoother's predictor is not the predicted risk
+itself, for example a log-odds computed beforehand, `cal_summary()` cannot
+recover the risks and asks for them. Supply them as `p`.
+
+```{r p-required, error = TRUE}
+validation$lp <- qlogis(validation$risk)
+curve_lp <- glm(day30 ~ splines::ns(lp, df = 3), data = validation,
+                family = binomial())
+cal_summary(curve = curve_lp)
+cal_summary(curve = curve_lp, p = validation$risk)
+```
 
 ::: {style="color: #8b1a1a; background: #fdecea; border-left: 4px solid #c62828; padding: 0.6em 1em; margin: 1em 0;"}
-**Fit the smoother to the validation data, with the predicted risk as its only
-predictor.** If the predictor is a precomputed log-odds, or the data have
-changed since fitting, supply the predicted risks as `p`.
+**Fit the smoother to the validation data, with the predicted risk (or its
+log-odds) as its only predictor.** `cal_summary()` stops if `p`, recovered or
+supplied, does not reproduce the smoother's fitted values.
 :::
 
 ### Input method 3: the calibration curve object from another package
 
-`cal_summary()` currently accepts the calibration curve object of the
-pmcalibration package, which reports the ICI (`Eavg`), E50 and E90. Evaluate
-its curve at each prediction, with pointwise standard errors, and pass the
-result to `cal_summary()`. This also works for time-to-event outcomes.
+`cal_summary()` currently accepts pmcalibration objects, for binary and
+time-to-event outcomes.
 
 ```{r pmcalibration, eval = FALSE}
 library(pmcalibration)
