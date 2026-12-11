@@ -1,5 +1,10 @@
 authors:
-  footer:
-    roles: [cre, aut, ctb]
   sidebar:
     roles: [cre, aut, ctb]
+
+footer:
+  structure:
+    left: developed_by
+    right: built_with
+  components:
+    developed_by: "Developed by Ramin Rezaeianzadeh, Mohsen Sadatsafavi, Amin Adibi, Abdollah Safari, Tae Yoon Lee."
